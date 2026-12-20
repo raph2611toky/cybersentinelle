@@ -71,9 +71,9 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 # SQLite remains the default for local non-Docker development.
-# Set DB_ENGINE=mysql to use mysqlclient locally without switching DEBUG off.
-DB_ENGINE = os.getenv("DB_ENGINE", "sqlite" if DEBUG else "mysql").lower()
-if DB_ENGINE == "sqlite":
+# Set DATABASE_ENGINE=mysql to use mysqlclient locally without switching DEBUG off.
+DATABASE_ENGINE = os.getenv("DATABASE_ENGINE", "sqlite" if DEBUG else "mysql").lower()
+if DATABASE_ENGINE == "sqlite":
     if not DEBUG:
         raise RuntimeError("SQLite est interdit lorsque DEBUG=false")
     DATABASES = {
@@ -82,19 +82,19 @@ if DB_ENGINE == "sqlite":
             "NAME": BASE_DIR / "db.sqlite3",
         }
     }
-elif DB_ENGINE == "mysql":
-    required = ["MYSQL_NAME", "MYSQL_USER", "MYSQL_PASSWORD", "MYSQL_HOST"]
+elif DATABASE_ENGINE == "mysql":
+    required = ["DATABASE_NAME", "DATABASE_USER", "DATABASE_PASSWORD", "DATABASE_HOST"]
     missing = [k for k in required if not os.getenv(k)]
     if missing:
         raise RuntimeError("Variables MySQL absentes: " + ", ".join(missing))
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.mysql",
-            "NAME": os.environ["MYSQL_NAME"],
-            "USER": os.environ["MYSQL_USER"],
-            "PASSWORD": os.environ["MYSQL_PASSWORD"],
-            "HOST": os.environ["MYSQL_HOST"],
-            "PORT": os.getenv("MYSQL_PORT", "3306"),
+            "NAME": os.environ["DATABASE_NAME"],
+            "USER": os.environ["DATABASE_USER"],
+            "PASSWORD": os.environ["DATABASE_PASSWORD"],
+            "HOST": os.environ["DATABASE_HOST"],
+            "PORT": os.getenv("DATABASE_PORT", "3306"),
             "OPTIONS": {
                 "charset": "utf8mb4",
                 "init_command": "SET sql_mode='STRICT_TRANS_TABLES'",
@@ -103,7 +103,7 @@ elif DB_ENGINE == "mysql":
         }
     }
 else:
-    raise RuntimeError("DB_ENGINE doit être sqlite ou mysql")
+    raise RuntimeError("DATABASE_ENGINE doit être sqlite ou mysql")
 LANGUAGE_CODE = "fr-fr"
 TIME_ZONE = "Indian/Antananarivo"
 USE_I18N = True
